@@ -1,32 +1,36 @@
+# Operating system files
 .DS_Store
+Thumbs.db
+Desktop.ini
 
-application/cache/*
-!application/cache/index.html
+# CodeIgniter runtime files
+/application/cache/*
+!/application/cache/index.html
+/application/logs/*
+!/application/logs/index.html
 
-application/logs/*
-!application/logs/index.html
+# Uploaded nasabah photos
+/assets/foto_nasabah/*
+!/assets/foto_nasabah/index.html
+!/assets/foto_nasabah/default.jpg
+!/assets/foto_nasabah/default.png
 
-!application/*/.htaccess
+# Local environment files
+/.env
+/.env.*
+!/.env.example
 
-composer.lock
-tests/mocks/database/ci_test.sqlite
-
-user_guide_src/build/*
-user_guide_src/cilexer/build/*
-user_guide_src/cilexer/dist/*
-user_guide_src/cilexer/pycilexer.egg-info/*
-!/vendor/
-
-# IDE Files
-#-------------------------
+# IDE and editor files
 /nbproject/
-.idea/*
-
-## Sublime Text cache files
+/.idea/
+/.vscode/
 *.tmlanguage.cache
 *.tmPreferences.cache
 *.stTheme.cache
 *.sublime-workspace
 *.sublime-project
-/tests/tests/
-/tests/results/
+
+# Temporary files
+*.log
+*.tmp
+*.swp

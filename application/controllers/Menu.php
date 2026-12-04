@@ -104,13 +104,11 @@ class Menu extends MY_Controller {
                 'is_active' => $this->input->post('is_active')
             );
             $this->Mod_menu->insertMenu("tbl_menu", $save);
-            // $id_level = $this->session->userdata['id_level'];
-            $nama_menu = $this->input->post('nama_menu');
-            $get_id = $this->Mod_menu->get_nama_menu($nama_menu);
+            $insert_id = $this->db->insert_id();
             $levels = $this->Mod_userlevel->getAll()->result();
             foreach ($levels as $row) {
                 $data = array(
-                'id_menu'   => $get_id->id_menu,
+                'id_menu'   => $insert_id,
                 'id_level'  => $row->id_level,
                 'view' => 'N'
                 );

@@ -1,42 +1,50 @@
-<?php 
-defined('BASEPATH') OR exit('No direct script access allowed');
+<?php
+defined('BASEPATH') or exit('No direct script access allowed');
 
-class Login extends CI_Controller {
+class Login extends CI_Controller
+{
 
     public function __construct()
     {
         parent::__construct();
         $this->load->model(array('Mod_login'));
-        
     }
 
     public function index()
     {
         $logged_in = $this->session->userdata('logged_in');
-        if ($logged_in==TRUE) {
-            $idlevel=$this->session->userdata('id_level');
-            $urls=$this->Mod_login->akses_menu($idlevel)->row();
+        if ($logged_in == TRUE) {
+            $idlevel = $this->session->userdata('id_level');
+            $urls = $this->Mod_login->akses_menu($idlevel)->row();
             // var_dump($urls->link);
             redirect($urls->link);
-        }else{
+        } else {
             $aplikasi['aplikasi'] = $this->Mod_login->Aplikasi()->row();
-            $this->load->view('admin/login_data',$aplikasi);
+            $this->load->view('admin/login_data', $aplikasi);
         }
-    }//end function index
+    } //end function index
 
     function login()
     {
-        
+
         $this->_validate();
         //cek username database
         $username = anti_injection($this->input->post('username'));
 
-        if($this->Mod_login->check_db($username)->num_rows()==1) {
+        if ($this->Mod_login->check_db($username)->num_rows() == 1) {
             $db = $this->Mod_login->check_db($username)->row();
             $apl = $this->Mod_login->Aplikasi()->row();
 
-            if(hash_verified(anti_injection($this->input->post('password')), $db->password)) {
-            //cek username dan password yg ada di database
+            // Validasi status is_active
+            if (isset($db->is_active) && $db->is_active == 'N') {
+                $data['pesan'] = "Akun Anda tidak aktif. Silakan hubungi administrator!";
+                $data['error'] = TRUE;
+                echo json_encode($data);
+                return;
+            }
+
+            if (hash_verified(anti_injection($this->input->post('password')), $db->password)) {
+                //cek username dan password yg ada di database
                 $userdata = array(
                     'id_user'  => $db->id_user,
                     'username'    => ucfirst($db->username),
@@ -47,27 +55,25 @@ class Login extends CI_Controller {
                     'title'       => $apl->title,
                     'logo'        => $apl->logo,
                     'nama_owner'     => $apl->nama_owner,
-                    'id_gudang'       => $db->id_gudang,
                     'logged_in'    => TRUE
                 );
 
-                $urls=$this->Mod_login->akses_menu($db->id_level)->row();
+                $urls = $this->Mod_login->akses_menu($db->id_level)->row();
                 $this->session->set_userdata($userdata);
                 $data['status'] = TRUE;
                 $data['url'] = $urls->link;
                 echo json_encode($data);
-            }else{
+            } else {
 
                 $data['pesan'] = "Username atau Password Salah!";
                 $data['error'] = TRUE;
                 echo json_encode($data);
             }
-        }else{
+        } else {
             $data['pesan'] = "Username atau Password belum terdaftar!";
             $data['error'] = TRUE;
             echo json_encode($data);
         }
-        
     }
 
     public function logout()
@@ -75,7 +81,6 @@ class Login extends CI_Controller {
         $this->session->sess_destroy();
         $this->load->driver('cache');
         $this->cache->clean();
-        ob_clean();
         redirect('login');
     }
 
@@ -86,22 +91,19 @@ class Login extends CI_Controller {
         $data['inputerror'] = array();
         $data['status'] = TRUE;
 
-        if($this->input->post('username') == '')
-        {
+        if ($this->input->post('username') == '') {
             $data['inputerror'][] = 'username';
             $data['error_string'][] = 'Username is required';
             $data['status'] = FALSE;
         }
 
-        if($this->input->post('password') == '')
-        {
+        if ($this->input->post('password') == '') {
             $data['inputerror'][] = 'password';
             $data['error_string'][] = 'Password is required';
             $data['status'] = FALSE;
         }
 
-        if($data['status'] === FALSE)
-        {
+        if ($data['status'] === FALSE) {
             echo json_encode($data);
             exit();
         }

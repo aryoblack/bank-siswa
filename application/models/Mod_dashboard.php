@@ -1,5 +1,5 @@
-<?php 
-defined('BASEPATH') OR exit('No direct script access allowed');
+<?php
+defined('BASEPATH') or exit('No direct script access allowed');
 
 /**
  * Create BY : Aryo
@@ -7,30 +7,28 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class Mod_dashboard extends CI_Model
 {
-	
+
 	function __construct()
 	{
 		parent::__construct();
 		$this->load->database();
 	}
 
-	
-
-	function get_akses_menu($link,$level)
+	function get_akses_menu($link, $level)
 	{
-		
-		$this->db->where('a.id_level',$level);
-		$this->db->where('b.link',$link);
-		$this->db->join('tbl_menu b','b.id_menu=a.id_menu');
+
+		$this->db->where('a.id_level', $level);
+		$this->db->where('b.link', $link);
+		$this->db->join('tbl_menu b', 'b.id_menu=a.id_menu');
 		return $this->db->get('tbl_akses_menu a');
 	}
 
-	function get_akses_submenu($link,$level)
+	function get_akses_submenu($link, $level)
 	{
-		
-		$this->db->where('a.id_level',$level);
-		$this->db->where('b.link',$link);
-		$this->db->join('tbl_submenu b','b.id_submenu=a.id_submenu');
+
+		$this->db->where('a.id_level', $level);
+		$this->db->where('b.link', $link);
+		$this->db->join('tbl_submenu b', 'b.id_submenu=a.id_submenu');
 		return $this->db->get('tbl_akses_submenu a');
 	}
 
@@ -39,146 +37,159 @@ class Mod_dashboard extends CI_Model
 		$this->db->from('tbl_user');
 		return $this->db->count_all_results();
 	}
-	
-	function Jmlbarang()
+
+
+	// Fungsi untuk Bank Siswa
+	function JmlNasabah()
 	{
-		$level = $this->session->userdata['id_level'];
-		$id_gudang = $this->session->userdata['id_gudang'];
-		if ($level!=1) {
-			$this->db->where('id_gudang', $id_gudang);
-		} 
-		$this->db->from('barang');
+		$this->db->from('tbl_nasabah');
+		$this->db->where('is_active', 'Y');
 		return $this->db->count_all_results();
 	}
 
-	function Jmlmasuk()
+	function JmlKelas()
 	{
-		$level = $this->session->userdata['id_level'];
-		$id_gudang = $this->session->userdata['id_gudang'];
-		if ($level!=1) {
-			$this->db->where('id_gudang', $id_gudang);
-		} 
-		$this->db->select('SUM(masuk) as total');
-		$this->db->from('stok_opname');
-		return $this->db->get()->row();
+		$this->db->from('tbl_kelas');
+		$this->db->where('is_active', 'Y');
+		return $this->db->count_all_results();
 	}
 
-	function Jmlkeluar()
+	function getTotalSaldo()
 	{
-		$level = $this->session->userdata['id_level'];
-		$id_gudang = $this->session->userdata['id_gudang'];
-		if ($level!=1) {
-			$this->db->where('id_gudang', $id_gudang);
-		} 
-		$this->db->select('SUM(keluar) as total');
-		$this->db->from('stok_opname');
-		return $this->db->get()->row();
+		$this->db->select('SUM(saldo) as total_saldo');
+		$this->db->from('tbl_nasabah');
+		$this->db->where('is_active', 'Y');
+		$result = $this->db->get()->row();
+		return $result ? $result->total_saldo : 0;
 	}
 
-
-	function terlaris($id, $tgl)
+	function getTotalTransaksiKredit()
 	{
-		$date=explode(" - ", $tgl);
- 		$p1=date("Y-m-d", strtotime($date[0]));
-		$p2=date("Y-m-d", strtotime($date[1]));
-
-		$level = $this->session->userdata['id_level'];
-		$id_gudang = $this->session->userdata['id_gudang'];
-		$and="";
-		if ($level==1) {
-			$and .= " AND b.id_gudang='$id_gudang'";
-		} 
-		if (!empty($id)) {
-			$and .= " AND b.`perundangan`='$id'";
-		}
-
-		$sql=$this->db->query("SELECT b.`nama` , COUNT(a.id_barang) AS total FROM keluar_detail a 
-			JOIN barang b ON a.`id_barang`=b.`id`
-			JOIN keluar c ON a.`id_keluar`=c.`id` WHERE 1=1 $and AND date(c.`tanggal`) BETWEEN '$p1' AND '$p2'  GROUP BY a.`id_barang` ORDER BY total LIMIT 10 ");
-		return $sql;
+		$this->db->select('
+			COUNT(*) as jumlah_transaksi,
+			SUM(nominal_menabung) as total_nominal
+		');
+		$this->db->from('tbl_transaksi_kredit');
+		$result = $this->db->get()->row();
+		return $result;
 	}
 
-	function chart_pelanggan($tgl)
+	function getTotalTransaksiDebit()
 	{
-		$date=explode(" - ", $tgl);
- 		$p1=date("Y-m-d", strtotime($date[0]));
-		$p2=date("Y-m-d", strtotime($date[1]));
-
-		$level = $this->session->userdata['id_level'];
-		$id_gudang = $this->session->userdata['id_gudang'];
-		$and="";
-		if ($level!=1) {
-			$and= ' AND b.id_gudang=$id_gudang ';
-		} 
-		$sql=$this->db->query("SELECT c.`nama`, COUNT(b.id_pelanggan) AS total FROM keluar_detail a 
-			JOIN keluar b ON a.`id_keluar`=b.`id`
-			JOIN pelanggan c ON b.`id_pelanggan`=c.`id` WHERE 1=1   AND date(b.`tanggal`) BETWEEN '$p1' AND '$p2' $and GROUP BY b.`id_pelanggan` ORDER BY total LIMIT 10  ");
-		return $sql;
+		$this->db->select('
+			COUNT(*) as jumlah_transaksi,
+			SUM(nominal_pengambilan) as total_nominal,
+			SUM(potongan) as total_potongan,
+			SUM(total_diterima) as total_diterima
+		');
+		$this->db->from('tbl_transaksi_debit');
+		$result = $this->db->get()->row();
+		return $result;
 	}
 
-	function getAllGudang()
+	function getTransaksiHariIni()
 	{
-		$this->db->from('gudang');
-		return $this->db->get();
+		$today = date('Y-m-d');
+
+		// Transaksi Kredit hari ini
+		$this->db->select('
+			COUNT(*) as jumlah_kredit,
+			SUM(nominal_menabung) as total_kredit
+		');
+		$this->db->from('tbl_transaksi_kredit');
+		$this->db->where('DATE(tanggal)', $today);
+		$kredit = $this->db->get()->row();
+
+		// Transaksi Debit hari ini
+		$this->db->select('
+			COUNT(*) as jumlah_debit,
+			SUM(nominal_pengambilan) as total_debit,
+			SUM(potongan) as total_potongan
+		');
+		$this->db->from('tbl_transaksi_debit');
+		$this->db->where('DATE(tanggal)', $today);
+		$debit = $this->db->get()->row();
+
+		return array(
+			'kredit' => $kredit,
+			'debit' => $debit
+		);
 	}
 
-
-	public function get_laporan($id_gudang, $tglrange)
+	function getTransaksiBulanIni()
 	{
+		$bulan = date('m');
+		$tahun = date('Y');
 
-		$level = $this->session->userdata['id_level'];
-			
-		$and="";
-		if (!empty($id_gudang)) {
-			$and = " AND a.id_gudang='".$id_gudang."' ";
-		}
+		// Transaksi Kredit bulan ini
+		$this->db->select('
+			COUNT(*) as jumlah_kredit,
+			SUM(nominal_menabung) as total_kredit
+		');
+		$this->db->from('tbl_transaksi_kredit');
+		$this->db->where('MONTH(tanggal)', $bulan);
+		$this->db->where('YEAR(tanggal)', $tahun);
+		$kredit = $this->db->get()->row();
 
-		
-		$and1="";
-		if (!empty($tglrange)) {
-			$date=explode(" - ", $tglrange);
-			$p1=date("Y-m-d", strtotime($date[0]));
-			$p2=date("Y-m-d", strtotime($date[1]));
-			$and1 = " AND date(a.tanggal) BETWEEN '$p1' AND '$p2'";
-		}
+		// Transaksi Debit bulan ini
+		$this->db->select('
+			COUNT(*) as jumlah_debit,
+			SUM(nominal_pengambilan) as total_debit,
+			SUM(potongan) as total_potongan
+		');
+		$this->db->from('tbl_transaksi_debit');
+		$this->db->where('MONTH(tanggal)', $bulan);
+		$this->db->where('YEAR(tanggal)', $tahun);
+		$debit = $this->db->get()->row();
 
-		$sql = $this->db->query("SELECT a.id_gudang, b.nama AS namagudang, SUM(a.masuk) AS masuk, SUM(a.`keluar`) AS keluar  FROM `stok_opname` a  JOIN gudang b ON a.id_gudang=b.id WHERE 1=1  $and $and1   GROUP BY a.`id_gudang`  ");
-		return $sql;
+		return array(
+			'kredit' => $kredit,
+			'debit' => $debit
+		);
 	}
 
-	 public function stokawal($id_gudang, $tanggal)
-    {
-        $a= $this->db->select('(sum(masuk)-sum(keluar)) as awal');
-        $a= $this->db->where('id_gudang',$id_gudang);
-        $a= $this->db->where('tgl_input <',$tanggal);
-        $a= $this->db->get('stok_opname')->row();
-         return $a;
-    }
+	function getNasabahTerbaru($limit = 5)
+	{
+		$this->db->select('tbl_nasabah.*, tbl_kelas.nama as nama_kelas');
+		$this->db->from('tbl_nasabah');
+		$this->db->join('tbl_kelas', 'tbl_nasabah.id_kelas = tbl_kelas.id', 'left');
+		$this->db->where('tbl_nasabah.is_active', 'Y');
+		$this->db->order_by('tbl_nasabah.created_at', 'DESC');
+		$this->db->limit($limit);
+		return $this->db->get()->result();
+	}
 
-    public function stokakhir($id_gudang, $tanggal)
-    {
-        $b= $this->db->select('(sum(masuk)-sum(keluar)) as sisa');
-        $b= $this->db->where('id_gudang',$id_gudang);
-        $b= $this->db->where('tgl_input <=',$tanggal);
-        $b= $this->db->get('stok_opname')->row();
-        return $b;
-    }
+	function getTransaksiTerbaru($limit = 10)
+	{
+		// Get latest debit transactions
+		$this->db->select("
+			'debit' as jenis,
+			tanggal,
+			nis,
+			nama_nasabah,
+			nominal_pengambilan as nominal,
+			potongan,
+			saldo_akhir
+		");
+		$this->db->from('tbl_transaksi_debit');
+		$debit_query = $this->db->get_compiled_select();
 
-    public function pmasuk($id_gudang, $tanggal)
-    {
-    	$this->db->select('sum(keluar) as pmasuk');
-        $this->db->where('id_gudang',$id_gudang);
-        $this->db->where('tgl_input <=',$tanggal);
-        $this->db->where('transaksi', 'Retur Penerimaan');
-        return $this->db->get('stok_opname')->row();
-    }
+		// Get latest kredit transactions  
+		$this->db->select("
+			'kredit' as jenis,
+			tanggal,
+			nis,
+			nama_nasabah,
+			nominal_menabung as nominal,
+			0 as potongan,
+			saldo_akhir
+		");
+		$this->db->from('tbl_transaksi_kredit');
+		$kredit_query = $this->db->get_compiled_select();
 
-    public function pkeluar($id_gudang, $tanggal)
-    {
-    	$this->db->select('sum(masuk) as pkeluar');
-        $this->db->where('id_gudang',$id_gudang);
-        $this->db->where('tgl_input <=',$tanggal);
-        $this->db->where('transaksi', 'Retur Keluar');
-        return $this->db->get('stok_opname')->row();
-    }
+		// Combine and order by date
+		$combined_query = "($debit_query) UNION ALL ($kredit_query) ORDER BY tanggal DESC LIMIT $limit";
+
+		return $this->db->query($combined_query)->result();
+	}
 }

@@ -20,7 +20,6 @@
                                     <th>Nama</th>
                                     <th>Satuan</th>
                                     <th>Berat</th>
-                                    <th>Golongan</th>
                                     <th>Harga</th>
                                     <th>Lokasi Rak</th>
                                     <!-- <th>Batch</th> -->
@@ -69,21 +68,21 @@ $(document).ready(function() {
     });
 
  //set input/textarea/select event when change value, remove class error and remove text help block 
- $("input").change(function(){
-    $(this).parent().parent().removeClass('has-error');
-    $(this).next().empty();
-    $(this).removeClass('is-invalid');
-});
- $("textarea").change(function(){
-    $(this).parent().parent().removeClass('has-error');
-    $(this).next().empty();
-    $(this).removeClass('is-invalid');
-});
- $("select").change(function(){
-    $(this).parent().parent().removeClass('has-error');
-    $(this).next().empty();
-    $(this).removeClass('is-invalid');
-});
+    $("input").change(function(){
+        $(this).parent().parent().removeClass('has-error');
+        $(this).next().empty();
+        $(this).removeClass('is-invalid');
+    });
+    $("textarea").change(function(){
+        $(this).parent().parent().removeClass('has-error');
+        $(this).next().empty();
+        $(this).removeClass('is-invalid');
+    });
+    $("select").change(function(){
+        $(this).parent().parent().removeClass('has-error');
+        $(this).next().empty();
+        $(this).removeClass('is-invalid');
+    });
 
 });
 
@@ -112,30 +111,30 @@ function hapus(id){
       cancelButtonColor: '#d33',
       confirmButtonText: 'Yes, delete it!'
   }).then((result) => {
-if (result.value) {
-    $.ajax({
-        url:"<?php echo site_url('barang/delete');?>",
-        type:"POST",
-        data:"id="+id,
-        cache:false,
-        dataType: 'json',
-        success:function(respone){
-            if (respone.status == true) {
-                reload_table();
-                Swal.fire(
-                  'Deleted!',
-                  'Your file has been deleted.',
-                  'success'
-                  );
-            }else{
-              Toast.fire({
-                  icon: 'error',
-                  title: 'Delete Error!!.'
-              });
+    if (result.value) {
+        $.ajax({
+            url:"<?php echo site_url('barang/delete');?>",
+            type:"POST",
+            data:"id="+id,
+            cache:false,
+            dataType: 'json',
+            success:function(respone){
+                if (respone.status == true) {
+                    reload_table();
+                    Swal.fire(
+                      'Deleted!',
+                      'Your file has been deleted.',
+                      'success'
+                      );
+                }else{
+                  Toast.fire({
+                      icon: 'error',
+                      title: 'Delete Error!!.'
+                  });
+              }
           }
-      }
-  });
-}
+      });
+    }
 })
 }
 
@@ -282,7 +281,7 @@ function barcode(id) {
             $('[name="barcode"]').val(data.barcode);
             $('#vcode').text(data.barcode)
             var image = "<?php echo base_url('barang/set_barcodePNG/')?>"+data.barcode+'/'+2+'/'+42;
-             $("#vbarcode").load(image);
+            $("#vbarcode").load(image);
             $('#modal_form1').modal('show'); // show bootstrap modal when complete loaded
 
         },
@@ -293,21 +292,21 @@ function barcode(id) {
     });
 }
 
-    function print_barcode() {
+function print_barcode() {
       /*  var data = $('#form1').serialize();
         window.open('barang/print_barcode'+data, '_blank');*/
-     $.ajax({
-        url : 'barang/print_barcode',
-        data : $('#form1').serialize(),
-        type : 'post',
-        dataType : 'html',
-        success : function (respon) {
-            var doc = window.open();
-            doc.document.write(respon);
-            doc.print();
-        }
-    })
- }
+   $.ajax({
+    url : 'barang/print_barcode',
+    data : $('#form1').serialize(),
+    type : 'post',
+    dataType : 'html',
+    success : function (respon) {
+        var doc = window.open();
+        doc.document.write(respon);
+        doc.print();
+    }
+})
+}
 </script>
 
 
@@ -359,104 +358,41 @@ function barcode(id) {
                                 </div>
                             </div>
 
-                            <div class="form-group row ">
-                                <label for="nama" class="col-sm-4 col-form-label">Golongan</label>
-                                <div class="col-sm-8 kosong">
-
-                                    <select class="form-control" name="perundangan" >
-                                      <option value="">Pilih...</option>
-                                      <?php 
-                                      foreach ($perundangan as $row){
-                                        ?>
-                                        <option value="<?=$row->id?>"><?php echo $row->nama; ?></option>
-                                    <?php } ?>
-                                </select>
+                            
+                        </div>
+                        <div class="col-md-6">
+                           <div class="form-group row ">
+                            <label for="nama" class="col-sm-4 col-form-label">Berat</label>
+                            <div class="col-sm-8 kosong">
+                                <input type="text" class="form-control" name="berat" id="berat" placeholder="Berat" >
                                 <span class="help-block"></span>
                             </div>
                         </div>
-                       <!--  <div class="form-group row ">
-                        <label for="nama_owner" class="col-sm-4 col-form-label">Tahun Pengadaan</label>
-                        <div class="col-sm-8 kosong">
-                           <input type="text" class="form-control" name="thn_pengadaan" id="thn_pengadaan" placeholder="Tahun Pengadaan" >
-                            <span class="help-block"></span>
+                        <div class="form-group row ">
+                            <label for="nama" class="col-sm-4 col-form-label">Harga</label>
+                            <div class="col-sm-8 kosong">
+                                <input type="text" class="form-control" onkeypress="return hanyaAngka(event)"  name="harga" id="harga" placeholder="Harga" >
+                                <span class="help-block"></span>
+                            </div>
                         </div>
+                        <div class="form-group row ">
+                            <label for="nama" class="col-sm-4 col-form-label">Lokasi Rak</label>
+                            <div class="col-sm-8 kosong">
+                                <input type="text" class="form-control" name="rak" id="rak" placeholder="Lokasi Rak" >
+                                <span class="help-block"></span>
+                            </div>
+                        </div>
+
+
                     </div>
-                     <div class="form-group row ">
-                        <label for="nama_owner" class="col-sm-4 col-form-label">NIE</label>
-                        <div class="col-sm-8 kosong">
-                           <input type="text" class="form-control" name="no_ijin_edar" id="no_ijin_edar" placeholder="No Ijin Edar" >
-                            <span class="help-block"></span>
-                        </div>
-                    </div>
-                    <div class="form-group row ">
-                        <label for="nama_owner" class="col-sm-4 col-form-label">Sumber Dana</label>
-                        <div class="col-sm-8 kosong">
-                           <input type="text" class="form-control" name="sumber_dana" id="sumber_dana" placeholder="Sumber Dana" >
-                            <span class="help-block"></span>
-                        </div>
-                    </div> -->
-                    </div>
-                    <div class="col-md-6">
-                     <div class="form-group row ">
-                        <label for="nama" class="col-sm-4 col-form-label">Berat</label>
-                        <div class="col-sm-8 kosong">
-                            <input type="text" class="form-control" name="berat" id="berat" placeholder="Berat" >
-                            <span class="help-block"></span>
-                        </div>
-                    </div>
-                    <div class="form-group row ">
-                        <label for="nama" class="col-sm-4 col-form-label">Harga</label>
-                        <div class="col-sm-8 kosong">
-                            <input type="text" class="form-control" onkeypress="return hanyaAngka(event)"  name="harga" id="harga" placeholder="Harga" >
-                            <span class="help-block"></span>
-                        </div>
-                    </div>
-                    <div class="form-group row ">
-                        <label for="nama" class="col-sm-4 col-form-label">Lokasi Rak</label>
-                        <div class="col-sm-8 kosong">
-                            <input type="text" class="form-control" name="rak" id="rak" placeholder="Lokasi Rak" >
-                            <span class="help-block"></span>
-                        </div>
-                    </div>
-                      
-                      <!-- <div class="form-group row ">
-                        <label for="nama_owner" class="col-sm-4 col-form-label">Batch</label>
-                        <div class="col-sm-8 kosong">
-                           <input type="text" class="form-control" name="batch" id="batch" placeholder="Batch" >
-                            <span class="help-block"></span>
-                        </div>
-                    </div>
-                     
-                     <div class="form-group row ">
-                        <label for="nama_owner" class="col-sm-4 col-form-label">MD</label>
-                        <div class="col-sm-8 kosong">
-                           <input type="date" class="form-control" name="manufaktur_date" id="manufaktur_date" placeholder="Manufaktur Date" value="<?php echo date("d/m/Y") ?>">
-                            <span class="help-block"></span>
-                        </div>
-                    </div>
-                     <div class="form-group row ">
-                        <label for="nama_owner" class="col-sm-4 col-form-label">NO. SBBK</label>
-                        <div class="col-sm-8 kosong">
-                           <input type="text" class="form-control" name="nosbbk" id="nosbbk" placeholder="NO. SBBK" >
-                            <span class="help-block"></span>
-                        </div>
-                    </div>
-                    <div class="form-group row ">
-                        <label for="nama_owner" class="col-sm-4 col-form-label">Expired Date</label>
-                        <div class="col-sm-8 kosong">
-                           <input type="date" class="form-control" name="ed" id="ed" placeholder="Expired Date" value="<?php echo date("d/m/Y") ?>">
-                            <span class="help-block"></span>
-                        </div>
-                    </div> -->
-                </div>
-            </div> 
-        </div>
-    </form>
-</div>
-<div class="modal-footer">
-    <button type="button" id="btnSave" onclick="save()" class="btn btn-primary">Save</button>
-    <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
-</div>
+                </div> 
+            </div>
+        </form>
+    </div>
+    <div class="modal-footer">
+        <button type="button" id="btnSave" onclick="save()" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+    </div>
 </div><!-- /.modal-content -->
 </div><!-- /.modal-dialog -->
 </div><!-- /.modal -->
@@ -490,21 +426,7 @@ function barcode(id) {
                                         <span class="help-block"></span>
                                     </div>
                                 </div>
-                                <!-- <div class="form-group row ">
-                                    <label for="nama" class="col-sm-4 col-form-label">Width</label>
-                                    <div class="col-sm-8 kosong">
-                                        <input type="text" class="form-control" name="width" id="width" placeholder="Width" >
-                                        <span class="help-block"></span>
-                                    </div>
-                                </div>
 
-                                <div class="form-group row ">
-                                    <label for="nama" class="col-sm-4 col-form-label">Height</label>
-                                    <div class="col-sm-8 kosong">
-                                        <input type="text" class="form-control" name="height" id="height" placeholder="Height" >
-                                        <span class="help-block"></span>
-                                    </div>
-                                </div> -->
                                 <div class="form-group row ">
                                     <label for="nama" class="col-sm-4 col-form-label">Jumlah</label>
                                     <div class="col-sm-8 kosong">
@@ -515,7 +437,7 @@ function barcode(id) {
                                 <div class="form-group row ">
                                     <label for="nama" class="col-sm-4 col-form-label">View Barcode</label>
                                     <div class="col-sm-8 kosong">
-                                       <div id="vbarcode" >
+                                     <div id="vbarcode" >
                                         <span class="vcode"></span>
                                     </div>
                                 </div>
@@ -523,13 +445,14 @@ function barcode(id) {
                             </div>
                         </div> 
                     </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" id="btnSave" onclick="print_barcode()" class="btn btn-primary"><i class="fas fa-print"></i> Cetak Barcode </button>
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
-            </div>
-        </div><!-- /.modal-content -->
-    </div><!-- /.modal-dialog -->
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" id="btnSave" onclick="print_barcode()" class="btn btn-primary"><i class="fas fa-print"></i> Cetak Barcode </button>
+            <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+        </div>
+    </div>
+</div>
 </div><!-- /.modal -->
 <!-- End Bootstrap modal -->

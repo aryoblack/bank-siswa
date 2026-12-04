@@ -1,59 +1,54 @@
-<?php 
-defined('BASEPATH') OR exit('No direct script access allowed');
+<?php
+defined('BASEPATH') or exit('No direct script access allowed');
 /**
  * Create By : Aryo
  * Youtube : Aryo Coding
  */
-class Mod_user extends CI_Model {
+class Mod_user extends CI_Model
+{
 
-	var $table = 'tbl_user';
-	var $column_order = array('username','full_name','image','is_active');
-	var $column_search = array('username','full_name','is_active','nama_level'); 
-	var $order = array('id_user' => 'desc'); // default order 
+    var $table = 'tbl_user';
+    var $column_order = array('username', 'full_name', 'image', 'is_active');
+    var $column_search = array('username', 'full_name', 'is_active', 'nama_level');
+    var $order = array('id_user' => 'desc'); // default order 
 
-	public function __construct()
+    public function __construct()
     {
         parent::__construct();
         $this->load->database();
     }
 
- private function _get_datatables_query()
+    private function _get_datatables_query()
     {
-       
-    	$this->db->select('a.*,b.nama_level, c.nama as nama_gudang');
-    	$this->db->join('tbl_userlevel b', 'a.id_level=b.id_level');
-        $this->db->join('gudang c', 'a.id_gudang=c.id','left');
+        $this->db->select('a.*,b.nama_level');
+        $this->db->join('tbl_userlevel b', 'a.id_level=b.id_level');
         $this->db->from('tbl_user a');
 
         $i = 0;
-    
+
         foreach ($this->column_search as $item) // loop column 
         {
-            if($_POST['search']['value']) // if datatable send POST for search
+            if ($_POST['search']['value']) // if datatable send POST for search
             {
-                
-                if($i===0) // first loop
+
+                if ($i === 0) // first loop
                 {
                     $this->db->group_start(); // open bracket. query Where with OR clause better with bracket. because maybe can combine with other WHERE with AND.
                     $this->db->like($item, $_POST['search']['value']);
-                }
-                else
-                {
+                } else {
                     $this->db->or_like($item, $_POST['search']['value']);
                 }
 
-                if(count($this->column_search) - 1 == $i) //last loop
+                if (count($this->column_search) - 1 == $i) //last loop
                     $this->db->group_end(); //close bracket
             }
             $i++;
         }
-        
-        if(isset($_POST['order'])) // here order processing
+
+        if (isset($_POST['order'])) // here order processing
         {
             $this->db->order_by($this->column_order[$_POST['order']['0']['column']], $_POST['order']['0']['dir']);
-        } 
-        else if(isset($this->order))
-        {
+        } else if (isset($this->order)) {
             $order = $this->order;
             $this->db->order_by(key($order), $order[key($order)]);
         }
@@ -62,8 +57,8 @@ class Mod_user extends CI_Model {
     function get_datatables()
     {
         $this->_get_datatables_query();
-        if($_POST['length'] != -1)
-        $this->db->limit($_POST['length'], $_POST['start']);
+        if ($_POST['length'] != -1)
+            $this->db->limit($_POST['length'], $_POST['start']);
         $query = $this->db->get();
         return $query->result();
     }
@@ -77,30 +72,29 @@ class Mod_user extends CI_Model {
 
     public function count_all()
     {
-        
-        
+
+
         $this->db->from('tbl_user');
         return $this->db->count_all_results();
     }
 
     function view_user($id)
-    {   
-        $this->db->where('id_user',$id);
+    {
+        $this->db->where('id_user', $id);
         return $this->db->get('tbl_user');
     }
 
     function getAll()
-    {   
-        $this->db->select('a.*,b.nama_level, c.nama as nama_gudang');
+    {
+        $this->db->select('a.*,b.nama_level');
         $this->db->join('tbl_userlevel b', 'a.id_level = b.id_level');
-        $this->db->join('gudang c', 'a.id_gudang=c.id','left');
         $this->db->order_by('a.id_user desc');
         return $this->db->get('tbl_user a');
     }
 
     function cekUsername($username)
     {
-        $this->db->where("username",$username);
+        $this->db->where("username", $username);
         return $this->db->get("tbl_user");
     }
 
@@ -111,22 +105,19 @@ class Mod_user extends CI_Model {
     }
 
     function getUser($id)
-    {   
+    {
         $this->db->where("id_user", $id);
         return $this->db->get("tbl_user a")->row();
     }
 
-        function get_gudang()
-    {   
-        return $this->db->get("gudang");
-    }
+
 
     function updateUser($id, $data)
     {
         $this->db->where('id_user', $id);
-		$this->db->update('tbl_user', $data);
+        $this->db->update('tbl_user', $data);
     }
-    
+
 
     function deleteUsers($id, $table)
     {
@@ -136,9 +127,9 @@ class Mod_user extends CI_Model {
 
     function userlevel()
     {
-       return $this->db->order_by('id_level ASC')
-                        ->get('tbl_userlevel')
-                        ->result();
+        return $this->db->order_by('id_level ASC')
+            ->get('tbl_userlevel')
+            ->result();
     }
 
     function getImage($id)
@@ -148,16 +139,15 @@ class Mod_user extends CI_Model {
         $this->db->where('id_user', $id);
         return $this->db->get();
     }
-    
+
     function reset_pass($id, $data)
     {
         $this->db->where('id_user', $id);
         $this->db->update('tbl_user', $data);
     }
 
-        function check_db_user($id)
+    function check_db_user($id)
     {
         return $this->db->get_where('tbl_user', array('id_user' => $id));
     }
-
 }

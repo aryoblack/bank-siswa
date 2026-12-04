@@ -22,7 +22,6 @@ class Barang extends MY_Controller
         $level = $this->session->userdata['id_level'];
         
         $data['satuan'] = $this->Mod_barang->satuan()->result();
-        $data['perundangan'] = $this->Mod_barang->perundangan()->result();
         // Cek Posisi Menu apakah Sub Menu Atau bukan
         $jml = $this->Mod_dashboard->get_akses_menu($link,$level)->num_rows();
 
@@ -58,7 +57,6 @@ class Barang extends MY_Controller
             $row[] = $pel->nama;
             $row[] = $pel->nama_satuan;
             $row[] = $pel->berat;
-            $row[] = $pel->nama_perundangan;
             $row[] = $pel->harga;
             $row[] = $pel->rak;
             // $row[] = $pel->batch;
@@ -89,24 +87,14 @@ class Barang extends MY_Controller
         }*/
         $level = $this->session->userdata['id_level'];
         $id_user = $this->session->userdata['id_user'];
-        $id_gudang = $this->session->userdata['id_gudang'];
         $save  = array(
             'nama'         => ucwords($this->input->post('nama')),
             'barcode'         => $this->input->post('barcode'),
             'kdbarang'         => $this->input->post('barcode'),
             'kemasan'         => $this->input->post('kemasan'),
             'berat'         => $this->input->post('berat'),
-            'perundangan'         => $this->input->post('perundangan'),
             'harga'         => $this->input->post('harga'),
             'rak'         => $this->input->post('rak'),
-            /*'batch'         => $this->input->post('batch'),
-            'ed'         => $this->input->post('ed'),
-            'thn_pengadaan'         => $this->input->post('thn_pengadaan'),
-            'no_ijin_edar'         => $this->input->post('no_ijin_edar'),
-            'manufaktur_date'         => $this->input->post('manufaktur_date'),
-            'nosbbk'         => $this->input->post('nosbbk'),
-            'sumber_dana'         => $this->input->post('sumber_dana'),*/
-            'id_gudang'   => $id_gudang,
             'user_input'  => $id_user
         );
         $this->Mod_barang->insert("barang", $save);
@@ -123,16 +111,8 @@ class Barang extends MY_Controller
             'barcode'         => $this->input->post('barcode'),
             'kemasan'         => $this->input->post('kemasan'),
             'berat'         => $this->input->post('berat'),
-            'perundangan'         => $this->input->post('perundangan'),
             'harga'         => $this->input->post('harga'),
             'rak'         => $this->input->post('rak'),
-            /*'batch'         => $this->input->post('batch'),
-            'ed'         => $this->input->post('ed'),
-            'thn_pengadaan'         => $this->input->post('thn_pengadaan'),
-            'no_ijin_edar'         => $this->input->post('no_ijin_edar'),
-            'manufaktur_date'         => $this->input->post('manufaktur_date'),
-            'nosbbk'         => $this->input->post('nosbbk'),
-            'sumber_dana'         => $this->input->post('sumber_dana'),*/
         );
 
         $this->Mod_barang->update($id, $save);

@@ -23,8 +23,8 @@
 
                   ?>
                   <tr>
-                    <td class="bg-teal"><?=$i++;?></td>
-                    <td class="bg-teal"><?=$row->nama_menu?></td>
+                    <td class="bg-info"><?=$i++;?></td>
+                    <td class="bg-info"><?=$row->nama_menu?></td>
                     <td>
                       <?php if ($row->view=="Y") {?>
                         <div id="vcek<?=$i.$row->id?>" onClick="checked('<?=$row->id?>','<?=$row->id_level?>')">
